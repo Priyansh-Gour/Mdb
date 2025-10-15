@@ -1,82 +1,53 @@
 import { useState } from "react";
+import { supabase } from "@/lib/supabase";
 import { useNavigate, Link } from "react-router-dom";
-import api from "@/lib/axios";
 
-interface User {
-  loggedIn: boolean;
-  username: string;
-  role: "student" | "teacher" | "admin";
-}
+type Role = "student" | "teacher" | "admin";
+type User = { loggedIn: boolean; username: string; role: Role };
 
-interface LoginProps {
-  setUser: (user: User) => void;
-}
-
-interface ApiResponse {
-  token?: string;
-  username?: string;
-  role?: User["role"];
-  message?: string;
-}
-
-function Login({ setUser }: LoginProps) {
-  const [formData, setFormData] = useState({ email: "", password: "" });
+export default function Login({ setUser }: { setUser: (u: User) => void }) {
+  const [form, setForm] = useState({ email: "", password: "" });
   const [message, setMessage] = useState<{ text: string; isError: boolean }>({
     text: "",
     isError: false,
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const navigate = useNavigate();
+  const [isSubmitting, setSubmitting] = useState(false);
+  const nav = useNavigate();
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    setSubmitting(true);
     setMessage({ text: "", isError: false });
 
-    try {
-      // FIXED: Using "/auth/login" which will combine with baseURL to make "/api/auth/login"
-      const res = await api.post<ApiResponse>("/auth/login", formData);
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: form.email,
+      password: form.password,
+    });
 
-      if (res.data.token) {
-        // Save everything in localStorage
-        localStorage.setItem("token", res.data.token);
-        localStorage.setItem("username", res.data.username || "");
-        localStorage.setItem("role", res.data.role || "student");
-
-        // Update React state
-        setUser({
-          loggedIn: true,
-          username: res.data.username || "",
-          role: res.data.role || "student",
-        });
-
-        setMessage({
-          text: res.data.message || "Login successful!",
-          isError: false,
-        });
-
-        // Navigate after a short delay to show success message
-        setTimeout(() => {
-          navigate("/dashboard");
-        }, 1000);
-      }
-    } catch (err: any) {
-      console.error("Login error:", err);
-      setMessage({
-        text:
-          err?.response?.data?.message ||
-          err?.message ||
-          "Login failed. Please try again.",
-        isError: true,
-      });
-    } finally {
-      setIsSubmitting(false);
+    if (error) {
+      setMessage({ text: error.message, isError: true });
+      setSubmitting(false);
+      return;
     }
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", data.user?.id)
+      .single();
+
+    const payload: User = {
+      loggedIn: true,
+      username: profile?.username || "",
+      role: (profile?.role || "student") as Role,
+    };
+    localStorage.setItem("username", payload.username);
+    localStorage.setItem("role", payload.role);
+    setUser(payload);
+
+    setMessage({ text: "Login successful!", isError: false });
+    setTimeout(() => nav("/dashboard"), 800);
+    setSubmitting(false);
   };
 
   return (
@@ -85,64 +56,35 @@ function Login({ setUser }: LoginProps) {
         maxWidth: 400,
         margin: "2rem auto",
         padding: "2rem",
-        boxShadow: "0 0 10px rgba(0,0,0,0.1)",
         borderRadius: 8,
-        backgroundColor: "white",
+        background: "#fff",
+        boxShadow: "0 0 10px rgba(0,0,0,.1)",
       }}
     >
       <h2 style={{ textAlign: "center", marginBottom: "1.5rem" }}>Login</h2>
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: ".5rem" }}>
-          <label htmlFor="email">Email:</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={formData.email}
-            onChange={handleChange}
-            autoComplete="username"
-            required
-            style={{
-              padding: "0.75rem",
-              border: "1px solid #ccc",
-              borderRadius: "4px",
-              fontSize: "1rem",
-            }}
-          />
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: ".5rem" }}>
-          <label htmlFor="password">Password:</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            value={formData.password}
-            onChange={handleChange}
-            autoComplete="current-password"
-            required
-            minLength={6}
-            style={{
-              padding: "0.75rem",
-              border: "1px solid #ccc",
-              borderRadius: "4px",
-              fontSize: "1rem",
-            }}
-          />
-        </div>
+      <form onSubmit={onSubmit} style={{ display: "grid", gap: 12 }}>
+        <input
+          placeholder="Email"
+          type="email"
+          required
+          value={form.email}
+          onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+        />
+        <input
+          placeholder="Password"
+          type="password"
+          required
+          value={form.password}
+          onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
+        />
         <button
-          type="submit"
           disabled={isSubmitting}
           style={{
             padding: ".75rem",
-            background: isSubmitting ? "#cccccc" : "#4CAF50",
+            background: "#4CAF50",
             color: "#fff",
             border: 0,
             borderRadius: 4,
-            fontSize: "1rem",
-            cursor: isSubmitting ? "not-allowed" : "pointer",
           }}
         >
           {isSubmitting ? "Logging in..." : "Login"}
@@ -152,27 +94,19 @@ function Login({ setUser }: LoginProps) {
         <p
           style={{
             color: message.isError ? "#d32f2f" : "#2e7d32",
-            marginTop: "1rem",
+            marginTop: 12,
             textAlign: "center",
-            padding: "0.5rem",
-            borderRadius: "4px",
-            backgroundColor: message.isError ? "#ffebee" : "#e8f5e8",
           }}
         >
           {message.text}
         </p>
       )}
-      <p style={{ textAlign: "center", marginTop: "1rem" }}>
-        Don't have an account?{" "}
-        <Link
-          to="/register"
-          style={{ color: "#1976d2", textDecoration: "none" }}
-        >
+      <p style={{ textAlign: "center", marginTop: 12 }}>
+        Don’t have an account?{" "}
+        <Link to="/register" style={{ color: "#1976d2" }}>
           Register
         </Link>
       </p>
     </div>
   );
 }
-
-export default Login;

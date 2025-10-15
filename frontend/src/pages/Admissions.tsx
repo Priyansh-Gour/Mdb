@@ -94,13 +94,19 @@ const Admissions = () => {
               Admissions
             </h1>
             <p className="text-lg md:text-xl opacity-90 leading-relaxed animate-slide-up">
-              Begin your journey with MDB. We welcome students from diverse backgrounds who are
-              ready to embrace our culture of inquiry, integrity, and global citizenship.
+              Begin your journey with MDB. We welcome students from diverse
+              backgrounds who are ready to embrace our culture of inquiry,
+              integrity, and global citizenship.
             </p>
             <div className="mt-8">
-              <Button size="lg" className="bg-golden-sand text-earth-brown hover:bg-golden-sand/90 font-semibold px-8 py-6 text-lg">
-                Start Application
-              </Button>
+              <a href="/Form#/Form">
+                <Button
+                  size="lg"
+                  className="bg-golden-sand text-earth-brown hover:bg-golden-sand/90 font-semibold px-8 py-6 text-lg"
+                >
+                  Start Admission
+                </Button>
+              </a>
             </div>
           </div>
         </div>
@@ -114,7 +120,8 @@ const Admissions = () => {
               Admission Process
             </h2>
             <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-              Our admission process is designed to understand each student's unique strengths and potential
+              Our admission process is designed to understand each student's
+              unique strengths and potential
             </p>
           </div>
 
@@ -129,11 +136,18 @@ const Admissions = () => {
                   {step.step}
                 </div>
                 <CardHeader className="pt-8">
-                  <CardTitle className="text-xl text-earth-brown">{step.title}</CardTitle>
+                  <CardTitle className="text-xl text-earth-brown">
+                    {step.title}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-muted-foreground mb-4">{step.description}</p>
-                  <Badge variant="secondary" className="bg-golden-sand/20 text-earth-brown">
+                  <p className="text-muted-foreground mb-4">
+                    {step.description}
+                  </p>
+                  <Badge
+                    variant="secondary"
+                    className="bg-golden-sand/20 text-earth-brown"
+                  >
                     {step.timeline}
                   </Badge>
                 </CardContent>
@@ -161,17 +175,30 @@ const Admissions = () => {
                 <CardContent className="p-8">
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
                     <div>
-                      <h3 className="text-2xl font-bold text-forest-green mb-2">{grade.level}</h3>
-                      <Badge className="bg-earth-brown text-white mb-4">{grade.program}</Badge>
-                      <p className="text-muted-foreground">{grade.description}</p>
+                      <h3 className="text-2xl font-bold text-forest-green mb-2">
+                        {grade.level}
+                      </h3>
+                      <Badge className="bg-earth-brown text-white mb-4">
+                        {grade.program}
+                      </Badge>
+                      <p className="text-muted-foreground">
+                        {grade.description}
+                      </p>
                     </div>
                     <div className="lg:col-span-2">
-                      <h4 className="font-semibold text-earth-brown mb-3">Admission Requirements:</h4>
+                      <h4 className="font-semibold text-earth-brown mb-3">
+                        Admission Requirements:
+                      </h4>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         {grade.requirements.map((req) => (
-                          <div key={req} className="flex items-center space-x-2">
+                          <div
+                            key={req}
+                            className="flex items-center space-x-2"
+                          >
                             <CheckCircle className="h-4 w-4 text-soft-green flex-shrink-0" />
-                            <span className="text-sm text-muted-foreground">{req}</span>
+                            <span className="text-sm text-muted-foreground">
+                              {req}
+                            </span>
                           </div>
                         ))}
                       </div>
@@ -190,26 +217,35 @@ const Admissions = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* Dates */}
             <div>
-              <h2 className="text-3xl font-bold text-earth-brown mb-8">Important Dates</h2>
+              <h2 className="text-3xl font-bold text-earth-brown mb-8">
+                Important Dates
+              </h2>
               <div className="space-y-4">
                 {importantDates.map((item, index) => (
-                  <Card key={item.date} className="hover:shadow-medium transition-all duration-300">
+                  <Card
+                    key={item.date}
+                    className="hover:shadow-medium transition-all duration-300"
+                  >
                     <CardContent className="p-6">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-4">
                           <Calendar className="h-5 w-5 text-forest-green" />
                           <div>
-                            <div className="font-semibold text-earth-brown">{item.event}</div>
-                            <div className="text-sm text-muted-foreground">{item.date}</div>
+                            <div className="font-semibold text-earth-brown">
+                              {item.event}
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              {item.date}
+                            </div>
                           </div>
                         </div>
                         <Badge
                           className={
-                            item.status === 'important'
-                              ? 'bg-earth-brown text-white'
-                              : item.status === 'upcoming'
-                              ? 'bg-forest-green text-white'
-                              : 'bg-muted text-muted-foreground'
+                            item.status === "important"
+                              ? "bg-earth-brown text-white"
+                              : item.status === "upcoming"
+                              ? "bg-forest-green text-white"
+                              : "bg-muted text-muted-foreground"
                           }
                         >
                           {item.status}
@@ -223,19 +259,32 @@ const Admissions = () => {
 
             {/* Tuition Fees */}
             <div>
-              <h2 className="text-3xl font-bold text-earth-brown mb-8">Tuition Fees</h2>
+              <h2 className="text-3xl font-bold text-earth-brown mb-8">
+                Tuition Fees
+              </h2>
               <div className="space-y-4">
                 {tuitionFees.map((item) => (
-                  <Card key={item.grade} className="hover:shadow-medium transition-all duration-300">
+                  <Card
+                    key={item.grade}
+                    className="hover:shadow-medium transition-all duration-300"
+                  >
                     <CardContent className="p-6">
                       <div className="flex items-center justify-between">
                         <div>
-                          <div className="font-semibold text-earth-brown">{item.grade}</div>
-                          <div className="text-sm text-muted-foreground">{item.description}</div>
+                          <div className="font-semibold text-earth-brown">
+                            {item.grade}
+                          </div>
+                          <div className="text-sm text-muted-foreground">
+                            {item.description}
+                          </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-xl font-bold text-forest-green">{item.fee}</div>
-                          <div className="text-sm text-muted-foreground">per year</div>
+                          <div className="text-xl font-bold text-forest-green">
+                            {item.fee}
+                          </div>
+                          <div className="text-sm text-muted-foreground">
+                            per year
+                          </div>
                         </div>
                       </div>
                     </CardContent>
@@ -244,7 +293,9 @@ const Admissions = () => {
               </div>
               <div className="mt-6 p-4 bg-golden-sand/20 rounded-lg">
                 <p className="text-sm text-earth-brown">
-                  * Fees include tuition, technology, and most activities. Additional costs may apply for field trips and optional programs.
+                  * Fees include tuition, technology, and most activities.
+                  Additional costs may apply for field trips and optional
+                  programs.
                 </p>
               </div>
             </div>
@@ -255,19 +306,33 @@ const Admissions = () => {
       {/* Call to Action */}
       <section className="py-20 bg-gradient-to-r from-forest-green to-earth-brown text-white">
         <div className="container mx-auto px-4 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Begin Your MDB Journey?</h2>
+          <h2 className="text-3xl md:text-4xl font-bold mb-6">
+            Ready to Begin Your MDB Journey?
+          </h2>
           <p className="text-lg opacity-90 mb-8 max-w-2xl mx-auto">
-            Join our community of learners and start your path to becoming a global citizen.
-            Our admissions team is here to guide you through every step of the process.
+            Join our community of learners and start your path to becoming a
+            global citizen. Our admissions team is here to guide you through
+            every step of the process.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-golden-sand text-earth-brown hover:bg-golden-sand/90">
+            <Button
+              size="lg"
+              className="bg-golden-sand text-earth-brown hover:bg-golden-sand/90"
+            >
               Apply Now
             </Button>
-            <Button variant="outline" size="lg" className="border-white bg-transparent text-white hover:bg-white hover:text-forest-green">
+            <Button
+              variant="outline"
+              size="lg"
+              className="border-white bg-transparent text-white hover:bg-white hover:text-forest-green"
+            >
               Schedule a Tour
             </Button>
-            <Button variant="outline" size="lg" className="border-white bg-forest-green text-white hover:bg-white hover:text-forest-green">
+            <Button
+              variant="outline"
+              size="lg"
+              className="border-white bg-forest-green text-white hover:bg-white hover:text-forest-green"
+            >
               Contact Admissions
             </Button>
           </div>

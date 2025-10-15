@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { supabase } from "@/lib/supabase";
 import logo from "/lovable-uploads/logo.jpg";
 
 interface UserShape {
@@ -16,7 +17,6 @@ interface UserShape {
   username: string;
   role: string;
 }
-
 interface HeaderProps {
   user: UserShape | null;
   setUser: (user: null) => void;
@@ -27,9 +27,8 @@ const Header = ({ user, setUser }: HeaderProps) => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Always derive "logged in" + "display name" from either React state OR localStorage.
   const isLoggedIn = useMemo(
-    () => Boolean(user?.loggedIn || localStorage.getItem("token")),
+    () => Boolean(user?.loggedIn || localStorage.getItem("role")),
     [user]
   );
   const displayName = useMemo(
@@ -57,15 +56,21 @@ const Header = ({ user, setUser }: HeaderProps) => {
       href: "/academics",
       roles: ["student", "teacher", "guest", "admin"],
     },
+
     {
-      name: "Facilities",
-      href: "/facilities",
+      name: "Gallery",
+      href: "/student-services/picture-gallery",
       roles: ["student", "teacher", "guest", "admin"],
     },
+
     {
       name: "Student Services",
-      roles: ["student", "teacher", "guest", "admin"],
+      roles: ["student", "teacher", "admin"],
       children: [
+        {
+          name: "Admission Forms",
+          href: "/Form",
+        },
         {
           name: "Miscellaneous Application Forms",
           href: "/student-services/misc-application-forms",
@@ -101,24 +106,34 @@ const Header = ({ user, setUser }: HeaderProps) => {
           href: "/student-services/exam-unfair-means-regulations",
         },
         { name: "Convocation", href: "/student-services/convocation" },
-        { name: "Picture Gallery", href: "/student-services/picture-gallery" },
+        { name: "", href: "/student-services/convocation" },
       ],
     },
-    { name: "Faculty", href: "/faculty", roles: ["teacher", "admin"] },
+
     {
       name: "School",
-      roles: ["guest", "teacher", "admin"],
+      roles: ["teacher", "admin"],
       children: [
         {
-          name: "School Admission",
-          href: "/school/admission",
-          roles: ["guest"],
+          name: "School Facilities",
+          href: "/facilities",
+          roles: ["student", "teacher", "guest", "admin"],
         },
         {
           name: "School Examination",
           href: "/school/examination",
           roles: ["teacher", "admin"],
         },
+        {
+          name: "School Admission",
+          href: "/school/admission",
+        },
+        {
+          name: "Events",
+          href: "/events",
+          roles: ["student", "teacher", "guest", "admin"],
+        },
+        { name: "Faculty", href: "/faculty", roles: ["admin"] },
       ],
     },
     {
@@ -128,9 +143,8 @@ const Header = ({ user, setUser }: HeaderProps) => {
     },
   ];
 
-  const handleLogout = () => {
-    // No backend route needed; JWT is stateless. Just clear and navigate.
-    localStorage.removeItem("token");
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     localStorage.removeItem("username");
     localStorage.removeItem("role");
     setUser(null);
@@ -143,7 +157,6 @@ const Header = ({ user, setUser }: HeaderProps) => {
         MDB Senior Secondary School Sagra Sunderpur, Pratapgarh, Uttar Pradesh,
         India, 230136
       </div>
-
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Mobile menu */}
@@ -154,7 +167,7 @@ const Header = ({ user, setUser }: HeaderProps) => {
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-80">
-              <div className="flex items-center gap-3 mt-2">
+              <div className="flex items-center gap-2 mt-2">
                 <img src={logo} alt="MDB" className="h-8 w-8 rounded" />
                 <div className="font-semibold">MDB Senior Secondary School</div>
               </div>
@@ -192,7 +205,6 @@ const Header = ({ user, setUser }: HeaderProps) => {
                     </div>
                   );
                 })}
-
                 <div className="pt-4 border-t border-border">
                   <Link to="/admissions" onClick={() => setIsOpen(false)}>
                     <Button variant="outline" className="w-full mb-2">
@@ -204,7 +216,6 @@ const Header = ({ user, setUser }: HeaderProps) => {
                       Downloads
                     </Button>
                   </Link>
-
                   {isLoggedIn ? (
                     <Button
                       variant="outline"
@@ -225,10 +236,10 @@ const Header = ({ user, setUser }: HeaderProps) => {
             </SheetContent>
           </Sheet>
 
-          {/* Logo (center on mobile, left on desktop) */}
+          {/* Logo */}
           <Link
             to="/"
-            className="flex-1 flex justify-center md:justify-start md:ml-8"
+            className="flex-1 flex justify-center md:justify-start md:ml-4 md:mr-4"
           >
             <div className="flex items-center">
               <img
@@ -247,7 +258,7 @@ const Header = ({ user, setUser }: HeaderProps) => {
             </div>
           </Link>
 
-          {/* Desktop navigation */}
+          {/* Desktop nav */}
           <nav className="hidden md:flex items-center space-x-8">
             {navItems.map((item) => {
               const allowed = item.roles?.includes(role) || !item.roles;
@@ -255,31 +266,33 @@ const Header = ({ user, setUser }: HeaderProps) => {
 
               if (item.children) {
                 return (
-                  <DropdownMenu key={item.name}>
-                    <DropdownMenuTrigger className="flex items-center text-sm font-medium text-foreground hover:text-primary transition-colors relative group">
-                      {item.name}
-                      <ChevronDown className="ml-1 h-4 w-4" />
-                      <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent>
-                      {item.children
-                        .filter((c) => c.roles?.includes(role) || !c.roles)
-                        .map((sub) => (
-                          <DropdownMenuItem key={`${item.name}-${sub.name}`}>
-                            <Link
-                              to={sub.href}
-                              className={`w-full ${
-                                location.pathname === sub.href
-                                  ? "text-primary"
-                                  : "text-foreground hover:text-primary"
-                              }`}
-                            >
-                              {sub.name}
-                            </Link>
-                          </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <div key={item.name} className="relative group">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger className="flex items-center text-sm font-medium text-foreground hover:text-primary transition-colors relative">
+                        {item.name}
+                        <ChevronDown className="ml-1 h-4 w-4" />
+                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        {item.children
+                          .filter((c) => c.roles?.includes(role) || !c.roles)
+                          .map((sub) => (
+                            <DropdownMenuItem key={`${item.name}-${sub.name}`}>
+                              <Link
+                                to={sub.href}
+                                className={`w-full ${
+                                  location.pathname === sub.href
+                                    ? "text-primary"
+                                    : "text-foreground hover:text-primary"
+                                }`}
+                              >
+                                {sub.name}
+                              </Link>
+                            </DropdownMenuItem>
+                          ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
                 );
               }
 
@@ -326,7 +339,6 @@ const Header = ({ user, setUser }: HeaderProps) => {
                 DOWNLOADS
               </Button>
             </Link>
-
             {isLoggedIn ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -340,17 +352,16 @@ const Header = ({ user, setUser }: HeaderProps) => {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
-                  <DropdownMenuItem
-                    onSelect={() => {
-                      localStorage.removeItem("token");
-                      localStorage.removeItem("username");
-                      localStorage.removeItem("role");
-                      setUser(null);
-                      navigate("/login", { replace: true });
-                    }}
-                  >
-                    <LogOut className="h-4 w-4 mr-2" />
-                    Logout
+                  <DropdownMenuItem>
+                    <Link to="/dashboard">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="text-foreground border-border"
+                      >
+                        Dashboard
+                      </Button>
+                    </Link>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

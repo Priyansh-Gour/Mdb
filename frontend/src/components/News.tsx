@@ -1,28 +1,25 @@
-import React, { useEffect, useState } from "react";
-import api from "@/lib/axios";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 type Notice = {
-  _id: string;
+  id: string;
   title: string;
   date: string;
-  tag?: "Info" | "Update" | "Event" | "Alert";
-  description?: string;
-  href?: string;
+  tag?: "Info" | "Update" | "Event" | "Alert" | null;
+  description?: string | null;
+  href?: string | null;
 };
 
-const News: React.FC = () => {
+export default function News() {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api
-      .get<Notice[]>("/notices")
-      .then((res) => {
-        const sorted = [...res.data].sort(
-          (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-        );
-        setNotices(sorted);
-      })
+    supabase
+      .from("notices")
+      .select("*")
+      .order("date", { ascending: false })
+      .then(({ data }) => setNotices((data || []) as any))
       .finally(() => setLoading(false));
   }, []);
 
@@ -38,7 +35,7 @@ const News: React.FC = () => {
         <ul style={{ listStyle: "none", padding: 0 }}>
           {notices.map((n) => (
             <li
-              key={n._id}
+              key={n.id}
               style={{
                 marginBottom: 20,
                 borderBottom: "1px solid #ddd",
@@ -64,6 +61,4 @@ const News: React.FC = () => {
       )}
     </div>
   );
-};
-
-export default News;
+}

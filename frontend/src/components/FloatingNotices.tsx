@@ -1,17 +1,17 @@
 import React, { useEffect, useMemo, useState } from "react";
-import axios from "axios";
 import { Bell, Megaphone, X, ArrowRight } from "lucide-react";
+import { supabase } from "@/lib/supabase";
 
 type Notice = {
-  _id: string;
+  id: string;
   title: string;
-  date: string; // ISO
-  tag?: "Info" | "Update" | "Event" | "Alert";
-  description?: string;
-  href?: string;
+  date: string;
+  tag?: "Info" | "Update" | "Event" | "Alert" | null;
+  description?: string | null;
+  href?: string | null;
 };
 
-function classNames(...xs: (string | false | undefined)[]) {
+function cx(...xs: (string | false | undefined)[]) {
   return xs.filter(Boolean).join(" ");
 }
 
@@ -29,7 +29,7 @@ const TagPill: React.FC<{ label: NonNullable<Notice["tag"]> }> = ({
   }[label];
   return (
     <span
-      className={classNames(
+      className={cx(
         "inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
         style
       )}
@@ -39,14 +39,20 @@ const TagPill: React.FC<{ label: NonNullable<Notice["tag"]> }> = ({
   );
 };
 
-const FloatingNotices: React.FC<{
+export default function FloatingNotices({
+  buttonLabel = "Notices & Updates",
+}: {
   buttonLabel?: string;
-}> = ({ buttonLabel = "Notices & Updates" }) => {
+}) {
   const [open, setOpen] = useState(false);
   const [notices, setNotices] = useState<Notice[]>([]);
 
   useEffect(() => {
-    axios.get("/notices").then((res) => setNotices(res.data));
+    supabase
+      .from("notices")
+      .select("*")
+      .order("date", { ascending: false })
+      .then(({ data }) => setNotices((data || []) as any));
   }, []);
 
   const data = useMemo(
@@ -57,7 +63,6 @@ const FloatingNotices: React.FC<{
     [notices]
   );
 
-  // Close on ESC
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -66,7 +71,6 @@ const FloatingNotices: React.FC<{
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Prevent body scroll when open (mobile-friendly)
   useEffect(() => {
     if (open) {
       const prev = document.body.style.overflow;
@@ -81,11 +85,10 @@ const FloatingNotices: React.FC<{
 
   return (
     <>
-      {/* Floating Button */}
       <button
         aria-label={buttonLabel}
         onClick={() => setOpen(true)}
-        className={classNames(
+        className={cx(
           "group fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-2xl",
           "bg-white/80 backdrop-blur-xl shadow-xl border border-white/60",
           "dark:bg-zinc-900/80 dark:border-white/10",
@@ -100,7 +103,6 @@ const FloatingNotices: React.FC<{
               <span className="absolute -top-1.5 -right-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-[10px] font-bold text-white">
                 {unreadCount}
               </span>
-              {/* subtle glow pulse */}
               <span className="absolute -top-1.5 -right-1.5 inline-flex h-5 w-5 rounded-full bg-rose-600/40 blur-sm animate-ping" />
             </>
           )}
@@ -110,7 +112,6 @@ const FloatingNotices: React.FC<{
         </span>
       </button>
 
-      {/* Overlay */}
       {open && (
         <div
           aria-hidden
@@ -119,31 +120,27 @@ const FloatingNotices: React.FC<{
         />
       )}
 
-      {/* Panel (bottom sheet on mobile, right drawer on md+) */}
       <section
         role="dialog"
         aria-modal="true"
         aria-label="Latest notices and updates"
-        className={classNames(
+        className={cx(
           "fixed z-50 transition-all",
-          // bottom sheet on mobile
           "left-0 right-0 bottom-0 md:left-auto md:top-0 md:bottom-0",
           open
             ? "translate-y-0 md:translate-x-0"
             : "translate-y-full md:translate-x-full",
-          // size
           "h-[70vh] md:h-full md:w-[380px]"
         )}
       >
         <div
-          className={classNames(
+          className={cx(
             "flex h-full flex-col",
             "bg-white/90 dark:bg-zinc-900/90 backdrop-blur-xl",
             "border-t border-zinc-200 dark:border-white/10 md:border-l md:border-t-0",
             "shadow-[0_-20px_60px_-20px_rgba(0,0,0,0.35)] md:shadow-[ -20px_0_60px_-20px_rgba(0,0,0,0.35)]"
           )}
         >
-          {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 md:px-5">
             <div className="flex items-center gap-2">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-white shadow">
@@ -172,13 +169,12 @@ const FloatingNotices: React.FC<{
             </button>
           </div>
 
-          {/* List */}
           <div className="relative flex-1 overflow-y-auto px-3 pb-4 md:px-4">
             <ul className="space-y-3">
               {data.map((n) => (
                 <li
-                  key={n._id}
-                  className={classNames(
+                  key={n.id}
+                  className={cx(
                     "group rounded-2xl border bg-white/70 dark:bg-zinc-900/70",
                     "border-zinc-200 dark:border-white/10",
                     "p-3 md:p-4 hover:shadow-lg transition-all"
@@ -221,8 +217,6 @@ const FloatingNotices: React.FC<{
                 </li>
               ))}
             </ul>
-
-            {/* Empty state */}
             {data.length === 0 && (
               <div className="grid h-full place-items-center">
                 <div className="text-center">
@@ -241,6 +235,4 @@ const FloatingNotices: React.FC<{
       </section>
     </>
   );
-};
-
-export default FloatingNotices;
+}

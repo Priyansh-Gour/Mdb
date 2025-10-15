@@ -30,11 +30,11 @@ const Migration = () => {
 
   const handleEmail = () => {
     const body = encodeURIComponent(constructMessage());
-    window.location.href = `mailto:admin@example.com?subject=Request for Migration&body=${body}`;
+    window.location.href = `mailto:mbdschool1@gmail.com?subject=Request for Migration&body=${body}`;
   };
   const handleWhatsapp = () => {
     const body = encodeURIComponent(constructMessage());
-    window.location.href = `https://wa.me/9343418163?text=${body}`;
+    window.location.href = `https://wa.me/9480041661?text=${body}`;
   };
 
   return (

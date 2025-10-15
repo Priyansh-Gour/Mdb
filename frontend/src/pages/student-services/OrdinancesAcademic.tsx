@@ -30,12 +30,12 @@ const OrdinancesAcademic = () => {
 
   const handleEmail = () => {
     const body = encodeURIComponent(constructMessage());
-    window.location.href = `mailto:admin@example.com?subject=Inquiry for Academic Ordinances&body=${body}`;
+    window.location.href = `mailto:mbdschool1@gmail.com?subject=Inquiry for Academic Ordinances&body=${body}`;
   };
-  
-  const handleWhatsapp = () => {
+
+   const handleWhatsapp = () => {
     const body = encodeURIComponent(constructMessage());
-    window.location.href = `https://wa.me/9343418163?text=${body}`;
+    window.location.href = `https://wa.me/9480041661?text=${body}`;
   };
 
   return (

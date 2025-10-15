@@ -1,47 +1,40 @@
 import { useState } from "react";
+import { supabase } from "@/lib/supabase";
 import { useNavigate, Link } from "react-router-dom";
-import api from "@/lib/axios";
 
-function Register() {
-  const [formData, setFormData] = useState({
+export default function Register() {
+  const [form, setForm] = useState({
     username: "",
     email: "",
     password: "",
     role: "student",
   });
-  const [message, setMessage] = useState({ text: "", isError: false });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const navigate = useNavigate();
+  const [message, setMessage] = useState<{ text: string; isError: boolean }>({
+    text: "",
+    isError: false,
+  });
+  const [loading, setLoading] = useState(false);
+  const nav = useNavigate();
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    setLoading(true);
     setMessage({ text: "", isError: false });
-    try {
-      const res = await api.post("/register", formData);
-      setMessage({
-        text: res.data.message || "Registration successful!",
-        isError: false,
-      });
-      setTimeout(() => navigate("/login"), 1200);
-    } catch (err: any) {
-      setMessage({
-        text:
-          err?.response?.data?.message ||
-          err.message ||
-          "Registration failed. Please try again.",
-        isError: true,
-      });
-    } finally {
-      setIsSubmitting(false);
+    const { error } = await supabase.auth.signUp({
+      email: form.email,
+      password: form.password,
+      options: { data: { username: form.username, role: form.role } },
+    });
+    if (error) {
+      setMessage({ text: error.message, isError: true });
+      setLoading(false);
+      return;
     }
+    setMessage({
+      text: "Registered! Please verify your email.",
+      isError: false,
+    });
+    setTimeout(() => nav("/login"), 1200);
   };
 
   return (
@@ -50,66 +43,44 @@ function Register() {
         maxWidth: 400,
         margin: "2rem auto",
         padding: "2rem",
-        boxShadow: "0 0 10px rgba(0,0,0,0.1)",
         borderRadius: 8,
+        background: "#fff",
+        boxShadow: "0 0 10px rgba(0,0,0,.1)",
       }}
     >
       <h2 style={{ textAlign: "center", marginBottom: "1.5rem" }}>Register</h2>
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: ".5rem" }}>
-          <label htmlFor="username">Username:</label>
-          <input
-            id="username"
-            name="username"
-            value={formData.username}
-            onChange={handleChange}
-            required
-            minLength={3}
-          />
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: ".5rem" }}>
-          <label htmlFor="email">Email:</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-          />
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: ".5rem" }}>
-          <label htmlFor="password">Password:</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            value={formData.password}
-            onChange={handleChange}
-            required
-            minLength={6}
-          />
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: ".5rem" }}>
-          <label htmlFor="role">Role:</label>
-          <select
-            id="role"
-            name="role"
-            value={formData.role}
-            onChange={handleChange}
-            required
-          >
-            <option value="student">Student</option>
-            <option value="teacher">Teacher</option>
-            <option value="admin">Admin</option>
-          </select>
-        </div>
+      <form onSubmit={onSubmit} style={{ display: "grid", gap: 12 }}>
+        <input
+          placeholder="Username"
+          required
+          minLength={3}
+          value={form.username}
+          onChange={(e) => setForm((p) => ({ ...p, username: e.target.value }))}
+        />
+        <input
+          placeholder="Email"
+          type="email"
+          required
+          value={form.email}
+          onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+        />
+        <input
+          placeholder="Password (min 6)"
+          type="password"
+          required
+          minLength={6}
+          value={form.password}
+          onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
+        />
+        <select
+          value={form.role}
+          onChange={(e) => setForm((p) => ({ ...p, role: e.target.value }))}
+        >
+          <option value="student">Student</option>
+          <option value="teacher">Teacher</option>
+        </select>
         <button
-          type="submit"
-          disabled={isSubmitting}
+          disabled={loading}
           style={{
             padding: ".75rem",
             background: "#4CAF50",
@@ -118,21 +89,21 @@ function Register() {
             borderRadius: 4,
           }}
         >
-          {isSubmitting ? "Registering..." : "Register"}
+          {loading ? "Registering..." : "Register"}
         </button>
       </form>
       {message.text && (
         <p
           style={{
             color: message.isError ? "#d32f2f" : "#2e7d32",
-            marginTop: "1rem",
+            marginTop: 12,
             textAlign: "center",
           }}
         >
           {message.text}
         </p>
       )}
-      <p style={{ textAlign: "center", marginTop: "1rem" }}>
+      <p style={{ textAlign: "center", marginTop: 12 }}>
         Already have an account?{" "}
         <Link to="/login" style={{ color: "#1976d2" }}>
           Login
@@ -141,5 +112,3 @@ function Register() {
     </div>
   );
 }
-
-export default Register;

@@ -28,14 +28,14 @@ const BooksManuals = () => {
     return `Request for Books and Manuals\n\nFull Name: ${formData.fullName}\nEnrollment Number: ${formData.enrollmentNumber}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nBook/Manual Name: ${formData.bookManualName}\nPurpose: ${formData.purpose}\nAdditional Message: ${formData.message}`;
   };
 
-  const handleEmail = () => {
-    const body = encodeURIComponent(constructMessage());
-    window.location.href = `mailto:admin@example.com?subject=Request for Books and Manuals&body=${body}`;
-  };
+const handleEmail = () => {
+  const body = encodeURIComponent(constructMessage());
+  window.location.href = `mailto:mbdschool1@gmail.com?subject=Inquiry for Students Conduct and Discipline&body=${body}`;
+};
 
   const handleWhatsapp = () => {
     const body = encodeURIComponent(constructMessage());
-    window.location.href = `https://wa.me/9343418163?text=${body}`;
+    window.location.href = `https://wa.me/9480041661?text=${body}`;
   };
 
   return (
