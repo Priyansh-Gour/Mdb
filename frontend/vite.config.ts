@@ -5,7 +5,7 @@ import path from "path";
 export default defineConfig({
   server: {
     host: "::",
-    port: 5173,
+    port: 8080,
     proxy: {
       "/api": {
         target: "http://127.0.0.1:8080",

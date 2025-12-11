@@ -53,60 +53,176 @@ export default function Login({ setUser }: { setUser: (u: User) => void }) {
   return (
     <div
       style={{
-        maxWidth: 400,
-        margin: "2rem auto",
-        padding: "2rem",
-        borderRadius: 8,
-        background: "#fff",
-        boxShadow: "0 0 10px rgba(0,0,0,.1)",
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        background:
+          "linear-gradient(135deg, hsl(140 45% 25%), hsl(30 25% 35%))",
+        padding: "1rem",
       }}
     >
-      <h2 style={{ textAlign: "center", marginBottom: "1.5rem" }}>Login</h2>
-      <form onSubmit={onSubmit} style={{ display: "grid", gap: 12 }}>
-        <input
-          placeholder="Email"
-          type="email"
-          required
-          value={form.email}
-          onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-        />
-        <input
-          placeholder="Password"
-          type="password"
-          required
-          value={form.password}
-          onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
-        />
-        <button
-          disabled={isSubmitting}
+      <div
+        style={{
+          maxWidth: 450,
+          width: "100%",
+          padding: "2.5rem",
+          borderRadius: 16,
+          background: "rgba(255, 255, 255, 0.95)",
+          boxShadow: "0 15px 35px rgba(0,0,0,0.2)",
+          backdropFilter: "blur(10px)",
+          animation: "fadeIn 0.5s ease-in-out",
+        }}
+      >
+        <h2
           style={{
-            padding: ".75rem",
-            background: "#4CAF50",
-            color: "#fff",
-            border: 0,
-            borderRadius: 4,
+            textAlign: "center",
+            marginBottom: "2rem",
+            fontSize: "2rem",
+            fontWeight: "700",
+            background:
+              "linear-gradient(135deg, hsl(140 45% 25%), hsl(30 25% 35%))",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+            backgroundClip: "text",
           }}
         >
-          {isSubmitting ? "Logging in..." : "Login"}
-        </button>
-      </form>
-      {message.text && (
+          Welcome Back
+        </h2>
+        <form onSubmit={onSubmit} style={{ display: "grid", gap: 16 }}>
+          <input
+            placeholder="Email"
+            type="email"
+            autoComplete="email"
+            required
+            value={form.email}
+            onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+            style={{
+              padding: "1rem",
+              borderRadius: 8,
+              border: "2px solid hsl(45 15% 88%)",
+              fontSize: "1rem",
+              transition: "all 0.3s ease",
+              outline: "none",
+            }}
+            onFocus={(e) => (e.target.style.borderColor = "hsl(140 45% 25%)")}
+            onBlur={(e) => (e.target.style.borderColor = "hsl(45 15% 88%)")}
+          />
+          <input
+            placeholder="Password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={form.password}
+            onChange={(e) =>
+              setForm((p) => ({ ...p, password: e.target.value }))
+            }
+            style={{
+              padding: "1rem",
+              borderRadius: 8,
+              border: "2px solid hsl(45 15% 88%)",
+              fontSize: "1rem",
+              transition: "all 0.3s ease",
+              outline: "none",
+            }}
+            onFocus={(e) => (e.target.style.borderColor = "hsl(140 45% 25%)")}
+            onBlur={(e) => (e.target.style.borderColor = "hsl(45 15% 88%)")}
+          />
+          <button
+            disabled={isSubmitting}
+            style={{
+              padding: "1rem",
+              background: isSubmitting
+                ? "hsl(140 25% 45%)"
+                : "linear-gradient(135deg, hsl(140 45% 25%), hsl(120 35% 35%))",
+              color: "#fff",
+              border: 0,
+              borderRadius: 8,
+              fontSize: "1.1rem",
+              fontWeight: "600",
+              cursor: isSubmitting ? "not-allowed" : "pointer",
+              transition: "all 0.3s ease",
+              boxShadow: "0 4px 15px rgba(0,0,0,0.2)",
+            }}
+            onMouseEnter={(e) => {
+              if (!isSubmitting) {
+                e.currentTarget.style.transform = "translateY(-2px)";
+                e.currentTarget.style.boxShadow = "0 6px 20px rgba(0,0,0,0.3)";
+              }
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = "translateY(0)";
+              e.currentTarget.style.boxShadow = "0 4px 15px rgba(0,0,0,0.2)";
+            }}
+          >
+            {isSubmitting ? "Logging in..." : "Login"}
+          </button>
+        </form>
+        {message.text && (
+          <p
+            style={{
+              color: message.isError ? "#d32f2f" : "#2e7d32",
+              marginTop: 16,
+              textAlign: "center",
+              fontWeight: "500",
+              animation: "slideIn 0.3s ease-in-out",
+            }}
+          >
+            {message.text}
+          </p>
+        )}
         <p
           style={{
-            color: message.isError ? "#d32f2f" : "#2e7d32",
-            marginTop: 12,
             textAlign: "center",
+            marginTop: 20,
+            fontSize: "0.95rem",
+            color: "hsl(140 25% 35%)",
           }}
         >
-          {message.text}
+          Don't have an account?{" "}
+          <Link
+            to="/register"
+            style={{
+              color: "hsl(140 45% 25%)",
+              fontWeight: "600",
+              textDecoration: "none",
+              transition: "color 0.3s ease",
+            }}
+            onMouseEnter={(e) =>
+              (e.currentTarget.style.color = "hsl(120 35% 35%)")
+            }
+            onMouseLeave={(e) =>
+              (e.currentTarget.style.color = "hsl(140 45% 25%)")
+            }
+          >
+            Register
+          </Link>
         </p>
-      )}
-      <p style={{ textAlign: "center", marginTop: 12 }}>
-        Don’t have an account?{" "}
-        <Link to="/register" style={{ color: "#1976d2" }}>
-          Register
-        </Link>
-      </p>
+      </div>
+      <style>
+        {`
+          @keyframes fadeIn {
+            from {
+              opacity: 0;
+              transform: translateY(-20px);
+            }
+            to {
+              opacity: 1;
+              transform: translateY(0);
+            }
+          }
+          @keyframes slideIn {
+            from {
+              opacity: 0;
+              transform: translateX(-10px);
+            }
+            to {
+              opacity: 1;
+              transform: translateX(0);
+            }
+          }
+        `}
+      </style>
     </div>
   );
 }

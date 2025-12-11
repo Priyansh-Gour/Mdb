@@ -28,7 +28,7 @@ const Header = ({ user, setUser }: HeaderProps) => {
   const navigate = useNavigate();
 
   const isLoggedIn = useMemo(
-    () => Boolean(user?.loggedIn || localStorage.getItem("role")),
+    () => Boolean(user?.loggedIn),
     [user]
   );
   const displayName = useMemo(
@@ -36,7 +36,12 @@ const Header = ({ user, setUser }: HeaderProps) => {
     [user]
   );
   const role = useMemo(
-    () => user?.role || (localStorage.getItem("role") as string) || "guest",
+    () => {
+      // Prioritize user object over localStorage
+      if (user?.role) return user.role;
+      const storedRole = localStorage.getItem("role");
+      return (storedRole as string) || "guest";
+    },
     [user]
   );
 
@@ -69,7 +74,7 @@ const Header = ({ user, setUser }: HeaderProps) => {
       children: [
         {
           name: "Admission Forms",
-          href: "/Form",
+          href: "/student-services/Form",
         },
         {
           name: "Miscellaneous Application Forms",
@@ -106,7 +111,6 @@ const Header = ({ user, setUser }: HeaderProps) => {
           href: "/student-services/exam-unfair-means-regulations",
         },
         { name: "Convocation", href: "/student-services/convocation" },
-        { name: "", href: "/student-services/convocation" },
       ],
     },
 

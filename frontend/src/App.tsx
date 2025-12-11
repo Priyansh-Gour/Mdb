@@ -19,20 +19,21 @@ import Events from "@/pages/Events";
 import Contact from "@/pages/Contact";
 import Downloads from "@/pages/Downloads";
 import News from "@/components/News";
-import Form from "@/pages/student-services/Form" ;
 import Gallery from "@/pages/Gallerypage";
 
 // Student services (protected)
+import BooksManuals from "@/pages/student-services/BooksManuals";
+import ContinuationReadmissionExamForm from "@/pages/student-services/ContinuationReadmissionExamForm";
+import Convocation from "@/pages/student-services/Convocation";
 import DuplicateMarksheet from "@/pages/student-services/DuplicateMarksheet";
+import ExamUnfairMeansRegulations from "@/pages/student-services/ExamUnfairMeansRegulations";
+import Form from "@/pages/student-services/Form";
+import MiscApplicationForms from "@/pages/student-services/MiscApplicationForms";
 import TranscriptMarks from "@/pages/student-services/TranscriptMarks";
 import Migration from "@/pages/student-services/Migration";
 import ProvisionalCertificate from "@/pages/student-services/ProvisionalCertificate";
-import ContinuationReadmissionExamForm from "@/pages/student-services/ContinuationReadmissionExamForm";
-import BooksManuals from "@/pages/student-services/BooksManuals";
 import OrdinancesAcademic from "@/pages/student-services/OrdinancesAcademic";
 import StudentsConductDiscipline from "@/pages/student-services/StudentsConductDiscipline";
-import ExamUnfairMeansRegulations from "@/pages/student-services/ExamUnfairMeansRegulations";
-import Convocation from "@/pages/student-services/Convocation";
 import PictureGallery from "@/pages/student-services/PictureGallery";
 
 // School
@@ -57,12 +58,28 @@ const ScrollToTop = () => {
 
 const queryClient = new QueryClient();
 
-const ProtectedRoute = ({ user }: { user: User | null }) => {
+const ProtectedRoute = ({
+  user,
+  checking,
+}: {
+  user: User | null;
+  checking: boolean;
+}) => {
+  if (checking) return null; // Wait for auth check to complete
   if (!user) return <Navigate to="/login" replace />;
   return <Outlet />;
 };
 
-const RoleRoute = ({ user, roles }: { user: User | null; roles: Role[] }) => {
+const RoleRoute = ({
+  user,
+  roles,
+  checking,
+}: {
+  user: User | null;
+  roles: Role[];
+  checking: boolean;
+}) => {
+  if (checking) return null; // Wait for auth check to complete
   if (!user) return <Navigate to="/login" replace />;
   if (!roles.includes(user.role)) return <Navigate to="/" replace />;
   return <Outlet />;
@@ -75,27 +92,33 @@ export default function App() {
   // bootstrap auth from supabase
   useEffect(() => {
     const init = async () => {
-      const { data } = await supabase.auth.getSession();
-      if (data.session?.user) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", data.session.user.id)
-          .single();
-        if (profile) {
-          const payload = {
-            loggedIn: true,
-            username: profile.username,
-            role: profile.role as Role,
-          };
-          localStorage.setItem("username", payload.username);
-          localStorage.setItem("role", payload.role);
-          setUser(payload);
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data.session?.user) {
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("id", data.session.user.id)
+            .single();
+          if (profile) {
+            const payload = {
+              loggedIn: true,
+              username: profile.username,
+              role: profile.role as Role,
+            };
+            localStorage.setItem("username", payload.username);
+            localStorage.setItem("role", payload.role);
+            setUser(payload);
+          }
+        } else {
+          setUser(null);
         }
-      } else {
+      } catch (error) {
+        console.error("Auth init error:", error);
         setUser(null);
+      } finally {
+        setChecking(false);
       }
-      setChecking(false);
     };
     init();
 
@@ -130,7 +153,40 @@ export default function App() {
     };
   }, []);
 
-  // if (checking) return <div style={{ padding: 24 }}>Loading…</div>;
+  if (checking) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: "100vh",
+          background:
+            "linear-gradient(135deg, hsl(140 45% 25%), hsl(30 25% 35%))",
+        }}
+      >
+        <div
+          style={{
+            padding: "2rem",
+            borderRadius: 16,
+            background: "rgba(255, 255, 255, 0.95)",
+            boxShadow: "0 15px 35px rgba(0,0,0,0.2)",
+            textAlign: "center",
+          }}
+        >
+          <div
+            style={{
+              fontSize: "1.2rem",
+              fontWeight: 600,
+              color: "hsl(140 45% 25%)",
+            }}
+          >
+            Loading...
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -150,10 +206,6 @@ export default function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/news" element={<News />} />
           <Route path="/gallery" element={<Gallery />} />
-          <Route path="/Form" element={<Form />}/>
-
-
-
 
           <Route path="/downloads" element={<Downloads />} />
 
@@ -162,7 +214,7 @@ export default function App() {
           <Route path="/register" element={<Register />} />
 
           {/* Protected */}
-          <Route element={<ProtectedRoute user={user} />}>
+          <Route element={<ProtectedRoute user={user} checking={checking} />}>
             <Route
               path="/student-services/duplicate-marksheet"
               element={<DuplicateMarksheet />}
@@ -171,10 +223,22 @@ export default function App() {
               path="/student-services/transcript-marks"
               element={<TranscriptMarks />}
             />
+            <Route
+              path="/student-services/Form"
+              element={<Form />}
+            />
+            <Route
+              path="/student-services/ordinances-academic"
+              element={<OrdinancesAcademic />}
+            />
             <Route path="/student-services/migration" element={<Migration />} />
             <Route
               path="/student-services/provisional-certificate"
               element={<ProvisionalCertificate />}
+            />
+            <Route
+              path="/student-services/misc-application-forms"
+              element={<MiscApplicationForms />}
             />
             <Route
               path="/student-services/continuation-readmission-exam-form"
@@ -183,10 +247,6 @@ export default function App() {
             <Route
               path="/student-services/books-manuals"
               element={<BooksManuals />}
-            />
-            <Route
-              path="/student-services/ordinances-academic"
-              element={<OrdinancesAcademic />}
             />
             <Route
               path="/student-services/students-conduct-discipline"
@@ -206,7 +266,11 @@ export default function App() {
             />
 
             {/* Admin-only */}
-            <Route element={<RoleRoute user={user} roles={["admin"]} />}>
+            <Route
+              element={
+                <RoleRoute user={user} roles={["admin"]} checking={checking} />
+              }
+            >
               <Route path="/faculty" element={<Faculty />} />
             </Route>
 
