@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
-import { Routes, Route, Navigate, Outlet, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { supabase } from "@/lib/supabase";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
+import { Role } from "@/types/auth.types";
 
 import Header from "@/components/Header";
 import NotFound from "@/pages/NotFound";
+import ScrollToTop from "@/components/ScrollToTop";
 
 // Public pages
 import Index from "@/pages/Index";
@@ -45,115 +46,14 @@ import Login from "@/pages/login";
 import Register from "@/pages/Register";
 import Dashboard from "@/pages/Dashboard";
 
-type Role = "student" | "teacher" | "admin";
-type User = { loggedIn: boolean; username: string; role: Role };
-
-const ScrollToTop = () => {
-  const { pathname } = useLocation();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
-  return null;
-};
-
 const queryClient = new QueryClient();
 
-const ProtectedRoute = ({
-  user,
-  checking,
-}: {
-  user: User | null;
-  checking: boolean;
-}) => {
-  if (checking) return null; // Wait for auth check to complete
-  if (!user) return <Navigate to="/login" replace />;
-  return <Outlet />;
-};
+// Protected route component
+const ProtectedRoute = () => {
+  const { user, initialized } = useAuth();
 
-const RoleRoute = ({
-  user,
-  roles,
-  checking,
-}: {
-  user: User | null;
-  roles: Role[];
-  checking: boolean;
-}) => {
-  if (checking) return null; // Wait for auth check to complete
-  if (!user) return <Navigate to="/login" replace />;
-  if (!roles.includes(user.role)) return <Navigate to="/" replace />;
-  return <Outlet />;
-};
-
-export default function App() {
-  const [user, setUser] = useState<User | null>(null);
-  const [checking, setChecking] = useState(true);
-
-  // bootstrap auth from supabase
-  useEffect(() => {
-    const init = async () => {
-      try {
-        const { data } = await supabase.auth.getSession();
-        if (data.session?.user) {
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("id", data.session.user.id)
-            .single();
-          if (profile) {
-            const payload = {
-              loggedIn: true,
-              username: profile.username,
-              role: profile.role as Role,
-            };
-            localStorage.setItem("username", payload.username);
-            localStorage.setItem("role", payload.role);
-            setUser(payload);
-          }
-        } else {
-          setUser(null);
-        }
-      } catch (error) {
-        console.error("Auth init error:", error);
-        setUser(null);
-      } finally {
-        setChecking(false);
-      }
-    };
-    init();
-
-    const { data: sub } = supabase.auth.onAuthStateChange(
-      async (_evt, session) => {
-        if (!session?.user) {
-          localStorage.removeItem("username");
-          localStorage.removeItem("role");
-          setUser(null);
-          return;
-        }
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("id", session.user.id)
-          .single();
-        if (profile) {
-          const payload = {
-            loggedIn: true,
-            username: profile.username,
-            role: profile.role as Role,
-          };
-          localStorage.setItem("username", payload.username);
-          localStorage.setItem("role", payload.role);
-          setUser(payload);
-        }
-      }
-    );
-
-    return () => {
-      sub.subscription?.unsubscribe();
-    };
-  }, []);
-
-  if (checking) {
+  if (!initialized) {
+    // Show loading screen while checking auth
     return (
       <div
         style={{
@@ -188,105 +88,162 @@ export default function App() {
     );
   }
 
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <Outlet />;
+};
+
+// Role-based route component
+const RoleRoute = ({ roles }: { roles: Role[] }) => {
+  const { user, initialized } = useAuth();
+
+  if (!initialized) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: "100vh",
+          background:
+            "linear-gradient(135deg, hsl(140 45% 25%), hsl(30 25% 35%))",
+        }}
+      >
+        <div
+          style={{
+            padding: "2rem",
+            borderRadius: 16,
+            background: "rgba(255, 255, 255, 0.95)",
+            boxShadow: "0 15px 35px rgba(0,0,0,0.2)",
+            textAlign: "center",
+          }}
+        >
+          <div
+            style={{
+              fontSize: "1.2rem",
+              fontWeight: 600,
+              color: "hsl(140 45% 25%)",
+            }}
+          >
+            Loading...
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!roles.includes(user.role)) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <Outlet />;
+};
+
+function AppRoutes() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <ScrollToTop />
-        <Header user={user} setUser={setUser as any} />
-        <Routes>
-          {/* Public */}
-          <Route path="/" element={<Index />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/academics" element={<Academics />} />
-          <Route path="/admissions" element={<Admissions />} />
-          <Route path="/facilities" element={<Facilities />} />
-          <Route path="/events" element={<Events />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/news" element={<News />} />
-          <Route path="/gallery" element={<Gallery />} />
+    <>
+      <ScrollToTop />
+      <Header />
+      <Routes>
+        {/* Public */}
+        <Route path="/" element={<Index />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/academics" element={<Academics />} />
+        <Route path="/admissions" element={<Admissions />} />
+        <Route path="/facilities" element={<Facilities />} />
+        <Route path="/events" element={<Events />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/news" element={<News />} />
+        <Route path="/gallery" element={<Gallery />} />
+        <Route path="/downloads" element={<Downloads />} />
 
-          <Route path="/downloads" element={<Downloads />} />
+        {/* Auth */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
-          {/* Auth */}
-          <Route path="/login" element={<Login setUser={setUser as any} />} />
-          <Route path="/register" element={<Register />} />
+        {/* Protected */}
+        <Route element={<ProtectedRoute />}>
+          <Route
+            path="/student-services/duplicate-marksheet"
+            element={<DuplicateMarksheet />}
+          />
+          <Route
+            path="/student-services/transcript-marks"
+            element={<TranscriptMarks />}
+          />
+          <Route path="/student-services/Form" element={<Form />} />
+          <Route
+            path="/student-services/ordinances-academic"
+            element={<OrdinancesAcademic />}
+          />
+          <Route path="/student-services/migration" element={<Migration />} />
+          <Route
+            path="/student-services/provisional-certificate"
+            element={<ProvisionalCertificate />}
+          />
+          <Route
+            path="/student-services/misc-application-forms"
+            element={<MiscApplicationForms />}
+          />
+          <Route
+            path="/student-services/continuation-readmission-exam-form"
+            element={<ContinuationReadmissionExamForm />}
+          />
+          <Route
+            path="/student-services/books-manuals"
+            element={<BooksManuals />}
+          />
+          <Route
+            path="/student-services/students-conduct-discipline"
+            element={<StudentsConductDiscipline />}
+          />
+          <Route
+            path="/student-services/exam-unfair-means-regulations"
+            element={<ExamUnfairMeansRegulations />}
+          />
+          <Route
+            path="/student-services/convocation"
+            element={<Convocation />}
+          />
+          <Route
+            path="/student-services/picture-gallery"
+            element={<PictureGallery />}
+          />
 
-          {/* Protected */}
-          <Route element={<ProtectedRoute user={user} checking={checking} />}>
-            <Route
-              path="/student-services/duplicate-marksheet"
-              element={<DuplicateMarksheet />}
-            />
-            <Route
-              path="/student-services/transcript-marks"
-              element={<TranscriptMarks />}
-            />
-            <Route
-              path="/student-services/Form"
-              element={<Form />}
-            />
-            <Route
-              path="/student-services/ordinances-academic"
-              element={<OrdinancesAcademic />}
-            />
-            <Route path="/student-services/migration" element={<Migration />} />
-            <Route
-              path="/student-services/provisional-certificate"
-              element={<ProvisionalCertificate />}
-            />
-            <Route
-              path="/student-services/misc-application-forms"
-              element={<MiscApplicationForms />}
-            />
-            <Route
-              path="/student-services/continuation-readmission-exam-form"
-              element={<ContinuationReadmissionExamForm />}
-            />
-            <Route
-              path="/student-services/books-manuals"
-              element={<BooksManuals />}
-            />
-            <Route
-              path="/student-services/students-conduct-discipline"
-              element={<StudentsConductDiscipline />}
-            />
-            <Route
-              path="/student-services/exam-unfair-means-regulations"
-              element={<ExamUnfairMeansRegulations />}
-            />
-            <Route
-              path="/student-services/convocation"
-              element={<Convocation />}
-            />
-            <Route
-              path="/student-services/picture-gallery"
-              element={<PictureGallery />}
-            />
-
-            {/* Admin-only */}
-            <Route
-              element={
-                <RoleRoute user={user} roles={["admin"]} checking={checking} />
-              }
-            >
-              <Route path="/faculty" element={<Faculty />} />
-            </Route>
-
-            {/* School */}
-            <Route path="/school/examination" element={<SchoolExamination />} />
-
-            {/* Dashboard */}
-            <Route
-              path="/dashboard"
-              element={<Dashboard user={user!} setUser={setUser as any} />}
-            />
+          {/* Admin-only */}
+          <Route element={<RoleRoute roles={["admin"]} />}>
+            <Route path="/faculty" element={<Faculty />} />
           </Route>
 
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </TooltipProvider>
+          {/* School */}
+          <Route path="/school/examination" element={<SchoolExamination />} />
+
+          {/* Dashboard */}
+          <Route path="/dashboard" element={<Dashboard />} />
+        </Route>
+
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <AppRoutes />
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

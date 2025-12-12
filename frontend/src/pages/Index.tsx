@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-import Header from "@/components/Header";
 import HeroSlider from "@/components/HeroSlider";
 import AboutSection from "@/components/AboutSection";
 import Values from "@/components/Values";
@@ -24,7 +23,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen">
-      <Header />
+      
       <main>
         <HeroSlider />
         <AboutSection />

@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 const TranscriptMarks = () => {
@@ -41,7 +40,7 @@ const TranscriptMarks = () => {
 
   return (
     <div className="min-h-screen">
-      <Header />
+      
 
       {/* Hero Section */}
       <section className="pt-32 pb-20 bg-gradient-hero text-white">

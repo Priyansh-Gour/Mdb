@@ -9,41 +9,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/contexts/AuthContext";
 import logo from "/lovable-uploads/logo.jpg";
 
-interface UserShape {
-  loggedIn: boolean;
-  username: string;
-  role: string;
-}
-interface HeaderProps {
-  user: UserShape | null;
-  setUser: (user: null) => void;
-}
-
-const Header = ({ user, setUser }: HeaderProps) => {
+const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
-  const isLoggedIn = useMemo(
-    () => Boolean(user?.loggedIn),
-    [user]
-  );
-  const displayName = useMemo(
-    () => user?.username || localStorage.getItem("username") || "Account",
-    [user]
-  );
-  const role = useMemo(
-    () => {
-      // Prioritize user object over localStorage
-      if (user?.role) return user.role;
-      const storedRole = localStorage.getItem("role");
-      return (storedRole as string) || "guest";
-    },
-    [user]
-  );
+  const isLoggedIn = useMemo(() => Boolean(user), [user]);
+  const displayName = useMemo(() => user?.username || "Account", [user]);
+  const role = useMemo(() => user?.role || "guest", [user]);
 
   const navItems = [
     {
@@ -148,11 +125,12 @@ const Header = ({ user, setUser }: HeaderProps) => {
   ];
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    localStorage.removeItem("username");
-    localStorage.removeItem("role");
-    setUser(null);
-    navigate("/login");
+    try {
+      await logout();
+      navigate("/login");
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
   };
 
   return (

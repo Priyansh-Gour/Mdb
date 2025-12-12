@@ -1,4 +1,3 @@
-import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -105,7 +104,7 @@ const Events = () => {
 
   return (
     <div className="min-h-screen">
-      <Header />
+      
       <main className="pt-32">
         {/* Hero Section */}
         <section className="bg-gradient-to-b from-forest-green to-earth-brown text-white py-16">

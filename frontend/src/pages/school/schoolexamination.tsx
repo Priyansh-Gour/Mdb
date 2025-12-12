@@ -1,6 +1,5 @@
 // src/pages/school/Examination.jsx
 import React from "react";
-import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 const sections = [
   {
@@ -31,7 +30,7 @@ const sections = [
 const SchoolExamination = () => {
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header/>
+      
       {/* Top bar (subtle) */}
       <div className="h-1 w-full bg-red-800" />
 

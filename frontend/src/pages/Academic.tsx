@@ -1,13 +1,12 @@
 import { BookOpen, Users, Heart, Home } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 const AcademicPage = () => {
   return (
     <div className="min-h-screen">
-      <Header />
+      
 
       {/* Hero Section */}
       <section className="pt-32 pb-20 bg-gradient-hero text-white">

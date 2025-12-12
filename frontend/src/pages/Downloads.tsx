@@ -1,4 +1,3 @@
-import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -144,7 +143,7 @@ export default function Downloads() {
 
   return (
     <div className="min-h-screen">
-      <Header />
+      
       <main className="pt-32">
         {/* Hero */}
         <section className="bg-gradient-to-b from-forest-green to-earth-brown text-white py-16">

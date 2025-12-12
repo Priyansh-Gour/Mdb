@@ -1,6 +1,5 @@
 "use client";
 
-import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -295,7 +294,7 @@ export default function Gallery() {
 
   return (
     <div className="min-h-screen">
-      <Header />
+      
       <main className="pt-32">
         {/* Hero Section (Shared) */}
         <section className="bg-gradient-to-b from-forest-green to-earth-brown text-white py-16">
@@ -376,13 +375,6 @@ export default function Gallery() {
                         </CardContent>
                       </Card>
                     ))}
-                  </div>
-
-                  {/* Load More Button (placeholder) */}
-                  <div className="text-center mt-8">
-                    <button className="bg-forest-green text-white px-6 py-2 rounded-md hover:bg-earth-brown transition-colors">
-                      Load More Images
-                    </button>
                   </div>
                 </TabsContent>
               ))}

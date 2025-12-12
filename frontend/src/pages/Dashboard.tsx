@@ -2,18 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Footer from "@/components/Footer";
 import { supabase } from "@/lib/supabase";
-
-/* ================== Types ================== */
-type Role = "student" | "teacher" | "admin";
-interface User {
-  loggedIn: boolean;
-  username: string;
-  role: Role;
-}
-interface DashboardProps {
-  user: User;
-  setUser: (user: null) => void;
-}
+import { useRequireAuth } from "@/contexts/AuthContext";
+import { Role } from "@/types/auth.types";
 
 /** Notices */
 type Notice = {
@@ -507,20 +497,29 @@ function GalleryManager() {
 
   const load = async () => {
     setErr("");
+    console.log("[GalleryManager] Loading images from database...");
     const { data, error } = await supabase
       .from("gallery_images")
       .select("*")
       .order("created_at", { ascending: false } as any);
-    if (error) setErr(error.message);
-    setImgs((data || []) as any);
+    if (error) {
+      console.error("[GalleryManager] Error loading images:", error);
+      setErr(error.message);
+    } else {
+      console.log(`[GalleryManager] Loaded ${data?.length || 0} images`);
+      setImgs((data || []) as any);
+    }
   };
   useEffect(() => {
     load();
   }, []);
 
   const publicUrl = (src: string) => {
-    const key = src.replace("gallery/", "");
-    return supabase.storage.from("gallery").getPublicUrl(key).data.publicUrl;
+    // Handle both "gallery/filename" and just "filename" formats
+    const key = src.replace(/^gallery\//, "");
+    const url = supabase.storage.from("gallery").getPublicUrl(key).data.publicUrl;
+    console.log(`[GalleryManager] Generated public URL for ${src}: ${url}`);
+    return url;
   };
 
   const handleUpload = async (e: React.FormEvent) => {
@@ -530,13 +529,17 @@ function GalleryManager() {
 
     setLoading(true);
     try {
+      console.log(`[GalleryManager] Starting upload of ${files.length} file(s)`);
       for (const file of Array.from(files)) {
         if (!file.type.startsWith("image/")) {
+          console.warn(`[GalleryManager] Skipped non-image file: ${file.name}`);
           alert(`Skipped non-image file: ${file.name}`);
           continue;
         }
         const safeName = `${Date.now()}_${file.name.replace(/\s+/g, "_")}`;
-        // 1) upload
+        console.log(`[GalleryManager] Uploading ${file.name} as ${safeName}`);
+        
+        // 1) upload to storage
         const { error: upErr } = await supabase.storage
           .from("gallery")
           .upload(safeName, file, {
@@ -544,19 +547,28 @@ function GalleryManager() {
             upsert: false,
             contentType: file.type,
           });
-        if (upErr) throw upErr;
+        if (upErr) {
+          console.error(`[GalleryManager] Storage upload error for ${safeName}:`, upErr);
+          throw upErr;
+        }
+        console.log(`[GalleryManager] Successfully uploaded ${safeName} to storage`);
 
-        // 2) insert row
+        // 2) insert metadata row
         const row: Partial<GImage> = {
           category: meta.category,
           alt: meta.alt || null,
           caption: meta.caption || null,
           src: `gallery/${safeName}`,
         };
+        console.log(`[GalleryManager] Inserting metadata for ${safeName}:`, row);
         const { error: insErr } = await supabase
           .from("gallery_images")
           .insert(row);
-        if (insErr) throw insErr;
+        if (insErr) {
+          console.error(`[GalleryManager] Database insert error for ${safeName}:`, insErr);
+          throw insErr;
+        }
+        console.log(`[GalleryManager] Successfully saved metadata for ${safeName}`);
       }
 
       // reset and reload
@@ -719,13 +731,18 @@ function GalleryManager() {
 }
 
 /* ================== PAGE ================== */
-export default function Dashboard({ user, setUser }: DashboardProps) {
+export default function Dashboard() {
+  const { user, logout } = useRequireAuth(); // Auto-redirects if not authenticated
+  
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    localStorage.removeItem("username");
-    localStorage.removeItem("role");
-    setUser(null);
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
   };
+
+  if (!user) return null; // useRequireAuth will handle redirect
 
   return (
     <div className="mt-24 container px-4">
@@ -735,7 +752,7 @@ export default function Dashboard({ user, setUser }: DashboardProps) {
           Welcome back, {user.username}!
         </h1>
         <p className="text-sm md:text-base mt-1">
-          You’re signed in as <b>{user.role}</b>.
+          You're signed in as <b>{user.role}</b>.
         </p>
         <div className="mt-4">
           <Button variant="secondary" onClick={handleLogout}>

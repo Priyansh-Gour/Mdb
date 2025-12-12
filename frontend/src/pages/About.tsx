@@ -1,7 +1,6 @@
 import { Award, Globe, Users, BookOpen, Target, Heart, Star, Calendar, Home, School, Book, Shield } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
 const About = () => {
@@ -79,7 +78,7 @@ const About = () => {
 
   return (
     <div className="min-h-screen">
-      <Header />
+      
 
       {/* Hero Section */}
       <section className="pt-32 pb-16 bg-gradient-warm relative overflow-hidden">
